@@ -205,9 +205,8 @@ async function createWindow() {
     return false;
   });
 
-  session.defaultSession.setDevicePermissionHandler((details) => {
-    if (details.deviceType === 'midi') return true;
-    return false;
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    callback(permission === 'midi' || permission === 'midiSysex');
   });
 
   // 4. Create Main App Window

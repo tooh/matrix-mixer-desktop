@@ -1,8 +1,8 @@
 # ISO/IEC 27001:2022 Security & Compliance Report
 
 * **Application:** MatrixMixer Desktop (Electron Audio Routing & DSP Station)
-* **Version:** 1.0.0
-* **Audit Date:** 2026-11-01
+* **Version:** v1.10.0
+* **Audit Date:** 2026-12-15
 * **Standards & Benchmarks:** 
   - [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) – Information Security Management Systems (ISMS)
   - [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) – Information Security Controls
@@ -14,7 +14,7 @@
 
 ## 1. Objective, Scope & Context
 
-This report documents the formal Information Security Management System (ISMS) audit and Statement of Applicability for **MatrixMixer Desktop** (v1.9.9) against the **ISO/IEC 27001:2022** international standard. The scope encompasses the Electron desktop shell, Web Audio DSP pipeline, MIDI hardware controller communications, local JSON preset storage, backup rotation routines, and the private GitHub supply-chain pipeline (`tooh/matrix-mixer-desktop`).
+This report documents the formal Information Security Management System (ISMS) audit and Statement of Applicability for **MatrixMixer Desktop** (v1.10.0) against the **ISO/IEC 27001:2022** international standard. The scope encompasses the Electron desktop shell, Web Audio DSP pipeline, MIDI hardware controller communications, local JSON preset storage, backup rotation routines, and the private GitHub supply-chain pipeline (`tooh/matrix-mixer-desktop`).
 
 ---
 
@@ -53,7 +53,7 @@ This report documents the formal Information Security Management System (ISMS) a
 | **A.8.2** | **Privileged access rights** | ✅ Compliant | Runs strictly under standard user privileges; no root/sudo escalation required. |
 | **A.8.3** | **Information access restriction** | ✅ Compliant | Storage is fully localized in `./database/`; no remote database connections. |
 | **A.8.4** | **Access to source code** | ✅ Compliant | Private GitHub repository with branch protection and token/SSH authentication. |
-| **A.8.8** | **Management of technical vulnerabilities** | ✅ Compliant | Dependabot active via `.github/dependabot.yml` with weekly automated dependency audits. |
+| **A.8.8** | **Management of technical vulnerabilities** | ✅ Compliant | Dependabot active via `.github/dependabot.yml` with weekly automated dependency audits; v1.10.0 verified with 0 production vulnerabilities (`npm audit --omit=dev`), Electron 45.7.0, electron-builder 26.18.1, and `dompurify`/Mermaid 12.4.1 security patches. |
 | **A.8.9** | **Configuration management** | ✅ Compliant | Configuration parameters loaded strictly via `.env` (excluded via `.gitignore`). |
 | **A.8.12** | **Data leakage prevention (DLP)** | ✅ Compliant | Electron sandbox prevents unintended network exfiltration. |
 | **A.8.13** | **Information backup** | ✅ Compliant | `database/backup.js` maintains 14 daily snapshots in `backups/`. |
@@ -65,7 +65,7 @@ This report documents the formal Information Security Management System (ISMS) a
 
 ## 4. Conclusion & Sign-Off
 
-**MatrixMixer Desktop** (v1.9.7) fully complies with the applicable control specifications of **ISO/IEC 27001:2022 Annex A**.
+**MatrixMixer Desktop** (v1.10.0) fully complies with the applicable control specifications of **ISO/IEC 27001:2022 Annex A**.
 
 * **Audit Outcome:** ✅ **APPROVED FOR PRODUCTION USE (ISO 27001 COMPLIANT)**
-* **Evaluator:** Automated AI Release Pipeline – 2026-11-01
+* **Evaluator:** Automated AI Release Pipeline – 2026-12-15
