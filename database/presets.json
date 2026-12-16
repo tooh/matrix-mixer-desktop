@@ -39,7 +39,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -47,7 +47,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -196,7 +196,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -204,7 +204,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -353,7 +353,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -361,7 +361,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -520,7 +520,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -528,7 +528,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -677,7 +677,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -685,7 +685,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -834,7 +834,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -842,7 +842,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -996,7 +996,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1004,7 +1004,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -1153,7 +1153,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1161,7 +1161,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -1310,7 +1310,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1318,7 +1318,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -1479,7 +1479,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1487,7 +1487,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -1636,7 +1636,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1644,7 +1644,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -1793,7 +1793,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1801,7 +1801,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -1960,7 +1960,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -1968,7 +1968,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -2117,7 +2117,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -2125,7 +2125,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {
@@ -2274,7 +2274,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1C",
+            "name": "Path 2A",
             "isUnused": false
           },
           "path_1d": {
@@ -2282,7 +2282,7 @@
             "pan": 64,
             "mute": false,
             "solo": false,
-            "name": "Path 1D",
+            "name": "Path 2B",
             "isUnused": false
           },
           "song": {

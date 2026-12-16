@@ -54,9 +54,15 @@ function parseChannelDisplay(rawName: string, id: string, category: string) {
     };
   }
 
-  // Path 1A, 1B etc
+  // Path 1A, 1B, 2A, 2B (map legacy internal IDs path_1c/path_1d -> 2A/2B)
   if (id.startsWith('path_')) {
-    const p = id.replace('path_', '').toUpperCase();
+    const pathLabelMap: Record<string, string> = {
+      path_1a: '1A',
+      path_1b: '1B',
+      path_1c: '2A',
+      path_1d: '2B'
+    };
+    const p = pathLabelMap[id] || id.replace('path_', '').toUpperCase();
     return {
       badge: 'PATH',
       mainTitle: p,
@@ -97,7 +103,7 @@ function getChannelAccent(id: string, name: string, category: string): { color: 
   if (id === 'track_3' || low.includes('piano') || low.includes('keys')) return { color: '#c084fc', border: '#a855f7' }; // Purple
   if (id === 'track_4' || low.includes('guitar')) return { color: '#34d399', border: '#10b981' }; // Emerald
   if (id === 'track_5' || low.includes('other')) return { color: '#2dd4bf', border: '#14b8a6' }; // Teal
-  if (id === 'track_6' || low.includes('vocal') || low.includes('voc')) return { color: '#f472b6', border: '#ec4899' }; // Pink
+  if (id === 'track_6' || low.includes('vocal') || low.includes('voc') || low.includes('mic')) return { color: '#f472b6', border: '#ec4899' }; // Pink
   if (id === 'track_7' || low.includes('click')) return { color: '#fde047', border: '#eab308' }; // Gold
   if (id === 'track_8' || low.includes('cue') || low.includes('guide') || low.includes('fx')) return { color: '#a78bfa', border: '#8b5cf6' }; // Violet
   if (category === 'master') return { color: '#94a3b8', border: '#64748b' };

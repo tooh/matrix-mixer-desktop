@@ -1,8 +1,8 @@
 # OWASP & CIS Database & Storage Security Hardening Control Report
 
 * **Application:** MatrixMixer (Web & Desktop)
-* **Version:** v1.10.0 / Desktop 1.10.0
-* **Audit Date:** 2026-12-15
+* **Version:** v1.10.1 / Desktop 1.10.1
+* **Audit Date:** 2026-12-16
 * **Standards / Benchmarks:** 
   - [OWASP Database Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html)
   - [CIS Benchmark Principles for File-Based & Embedded Storage](https://www.cisecurity.org/benchmarks)

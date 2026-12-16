@@ -13,7 +13,7 @@ import { TrackRenameModal } from './TrackRenameModal';
 import { StageWifiModal } from './StageWifiModal';
 
 declare const __APP_VERSION__: string;
-const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.10.0';
+const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.10.1';
 
 function isVersionNewer(remote: string, current: string): boolean {
   if (!remote || !current || remote === current) return false;
@@ -55,8 +55,8 @@ const BANK_DEFINITIONS: Record<ChannelBankId, BankDefinition> = {
   },
   vocal: {
     label: '🎤 Vocalist',
-    count: 4,
-    channelIds: ['track_6', 'song', 'track_7', 'track_8']
+    count: 5,
+    channelIds: ['path_1c', 'track_6', 'song', 'track_7', 'track_8']
   },
   rhythm: {
     label: '🥁 Rhythm',
@@ -1076,7 +1076,7 @@ export const App: React.FC = () => {
           <button
             className={`bank-pill ${activeBank === 'paths' ? 'active' : ''}`}
             onClick={() => handleSelectBank('paths')}
-            title="Helix DSP Paths (Home Master + Paths 1A-1D)"
+            title="Helix DSP Paths (Home Master + Paths 1A, 1B, 2A, 2B)"
           >
             <span>🎸 Helix Paths</span>
             <span className="bank-count">5</span>
@@ -1095,10 +1095,10 @@ export const App: React.FC = () => {
           <button
             className={`bank-pill ${activeBank === 'vocal' ? 'active' : ''}`}
             onClick={() => handleSelectBank('vocal')}
-            title="Vocalist In-Ear Mix (Vocals, Band Stems, Click, Cue)"
+            title="Vocalist In-Ear Mix (Path 2A Mic, Vocals Stem, Band Stems, Click, Cue)"
           >
             <span>🎤 Vocalist</span>
-            <span className="bank-count">4</span>
+            <span className="bank-count">5</span>
           </button>
           <button
             className={`bank-pill ${activeBank === 'rhythm' ? 'active' : ''}`}

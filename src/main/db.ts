@@ -18,8 +18,8 @@ export const HELIX_MATRIX_CHANNELS: ChannelDefinition[] = [
   { id: 'home', name: 'Home (All Paths)', category: 'master', levelCC: 11, panCC: 34, muteCC: 57, soloCC: 80, defaultLevel: 100, defaultPan: 64 },
   { id: 'path_1a', name: 'Path 1A', category: 'path', levelCC: 12, panCC: 35, muteCC: 58, soloCC: 81, defaultLevel: 100, defaultPan: 64 },
   { id: 'path_1b', name: 'Path 1B', category: 'path', levelCC: 13, panCC: 36, muteCC: 59, soloCC: 82, defaultLevel: 100, defaultPan: 64 },
-  { id: 'path_1c', name: 'Path 1C', category: 'path', levelCC: 14, panCC: 37, muteCC: 60, soloCC: 83, defaultLevel: 100, defaultPan: 64 },
-  { id: 'path_1d', name: 'Path 1D', category: 'path', levelCC: 15, panCC: 38, muteCC: 61, soloCC: 84, defaultLevel: 100, defaultPan: 64 },
+  { id: 'path_1c', name: 'Path 2A', category: 'path', levelCC: 14, panCC: 37, muteCC: 60, soloCC: 83, defaultLevel: 100, defaultPan: 64 },
+  { id: 'path_1d', name: 'Path 2B', category: 'path', levelCC: 15, panCC: 38, muteCC: 61, soloCC: 84, defaultLevel: 100, defaultPan: 64 },
   { id: 'song', name: 'Song (All Tracks)', category: 'song', levelCC: 16, panCC: 39, muteCC: 62, soloCC: 85, defaultLevel: 100, defaultPan: 64 },
   { id: 'track_1', name: 'Track 1 (Drums)', category: 'track', levelCC: 17, panCC: 40, muteCC: 63, soloCC: 86, defaultLevel: 95, defaultPan: 64 },
   { id: 'track_2', name: 'Track 2 (Bass)', category: 'track', levelCC: 18, panCC: 41, muteCC: 64, soloCC: 87, defaultLevel: 95, defaultPan: 64 },
@@ -210,9 +210,37 @@ export const SHOWCASE_STEM_ORDER = [
   { id: 'track_8', stem: 'Cue', name: 'Track 8 (Cue)' }
 ];
 
+const LEGACY_PATH_NAME_MAP: Record<string, { from: string; to: string }> = {
+  path_1c: { from: 'Path 1C', to: 'Path 2A' },
+  path_1d: { from: 'Path 1D', to: 'Path 2B' }
+};
+
+function migratePresetPathNames(presets: Preset[]): { presets: Preset[]; changed: boolean } {
+  let changed = false;
+  for (const preset of presets) {
+    if (!preset.layers) continue;
+    for (const layerKey of ['quarter_inch', 'xlr', 'phones'] as const) {
+      const channels = preset.layers[layerKey]?.channels;
+      if (!channels) continue;
+      for (const [chId, rule] of Object.entries(LEGACY_PATH_NAME_MAP)) {
+        if (channels[chId]?.name === rule.from) {
+          channels[chId].name = rule.to;
+          changed = true;
+        }
+      }
+    }
+  }
+  return { presets, changed };
+}
+
 export const DB = {
   getPresets(): Preset[] {
-    return readJson<Preset[]>('presets.json', DEFAULT_PRESETS);
+    const raw = readJson<Preset[]>('presets.json', DEFAULT_PRESETS);
+    const { presets, changed } = migratePresetPathNames(raw);
+    if (changed) {
+      writeJson('presets.json', presets);
+    }
+    return presets;
   },
   getPresetByPC(program: number, channel?: number): Preset | undefined {
     const list = this.getPresets();
@@ -246,11 +274,24 @@ export const DB = {
     return false;
   },
   getSettings(): Record<string, any> {
-    return readJson('settings.json', {
+    const settings = readJson<Record<string, any>>('settings.json', {
       midiChannels: { quarter_inch: 3, xlr: 4, phones: 5 },
-      trackNames: {},
-      unusedTracks: {}
+      trackNames: {} as Record<string, string>,
+      unusedTracks: {} as Record<string, boolean>
     });
+    let changed = false;
+    if (settings.trackNames) {
+      for (const [chId, rule] of Object.entries(LEGACY_PATH_NAME_MAP)) {
+        if (settings.trackNames[chId] === rule.from) {
+          settings.trackNames[chId] = rule.to;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      writeJson('settings.json', settings);
+    }
+    return settings;
   },
   saveSettings(settings: Record<string, any>) {
     writeJson('settings.json', settings);
