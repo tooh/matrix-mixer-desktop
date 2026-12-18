@@ -1,8 +1,8 @@
 # ISO/IEC 27001:2022 Security & Compliance Report
 
 * **Application:** MatrixMixer Desktop (Electron Audio Routing & DSP Station)
-* **Version:** v1.10.1
-* **Audit Date:** 2026-12-16
+* **Version:** v1.10.2
+* **Audit Date:** 2026-12-18
 * **Standards & Benchmarks:** 
   - [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) – Information Security Management Systems (ISMS)
   - [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) – Information Security Controls
@@ -14,7 +14,7 @@
 
 ## 1. Objective, Scope & Context
 
-This report documents the formal Information Security Management System (ISMS) audit and Statement of Applicability for **MatrixMixer Desktop** (v1.10.1) against the **ISO/IEC 27001:2022** international standard. The scope encompasses the Electron desktop shell, Web Audio DSP pipeline, MIDI hardware controller communications, local JSON preset storage, backup rotation routines, and the private GitHub supply-chain pipeline (`tooh/matrix-mixer-desktop`).
+This report documents the formal Information Security Management System (ISMS) audit and Statement of Applicability for **MatrixMixer Desktop** (v1.10.2) against the **ISO/IEC 27001:2022** international standard. The scope encompasses the Electron desktop shell, Web Audio DSP pipeline, MIDI hardware controller communications, local JSON preset storage, backup rotation routines, and the private GitHub supply-chain pipeline (`tooh/matrix-mixer-desktop`).
 
 ---
 
@@ -65,7 +65,7 @@ This report documents the formal Information Security Management System (ISMS) a
 
 ## 4. Conclusion & Sign-Off
 
-**MatrixMixer Desktop** (v1.10.1) fully complies with the applicable control specifications of **ISO/IEC 27001:2022 Annex A**.
+**MatrixMixer Desktop** (v1.10.2) fully complies with the applicable control specifications of **ISO/IEC 27001:2022 Annex A**.
 
 * **Audit Outcome:** ✅ **APPROVED FOR PRODUCTION USE (ISO 27001 COMPLIANT)**
-* **Evaluator:** Automated AI Release Pipeline – 2026-12-16
+* **Evaluator:** Automated AI Release Pipeline – 2026-12-18

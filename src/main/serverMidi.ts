@@ -72,7 +72,7 @@ class ServerMidiService {
   private activeDevice: string = '';
   private availableDevices: string[] = [];
   private ingressProcesses: Map<string, ChildProcess> = new Map();
-  private sseClients: Set<Response> = new Set();
+  private sseClients: Map<Response, string> = new Map();
   private heartbeatTimer: NodeJS.Timeout | null = null;
   private electronMidiOutHandler: ((data: { type: 'cc' | 'pc'; channel: number; cc?: number; program?: number; value?: number }) => void) | null = null;
 
@@ -251,8 +251,8 @@ class ServerMidiService {
 
   // --- Server-Sent Events (SSE) Client Stream ---
 
-  addStreamClient(res: Response) {
-    this.sseClients.add(res);
+  addStreamClient(res: Response, clientId: string = '') {
+    this.sseClients.set(res, clientId);
     res.write(`data: ${JSON.stringify({ type: 'connected', activeDevice: this.activeDevice })}\n\n`);
   }
 
@@ -260,10 +260,13 @@ class ServerMidiService {
     this.sseClients.delete(res);
   }
 
-  broadcast(payload: any) {
+  broadcast(payload: any, excludeClientId?: string) {
     if (this.sseClients.size === 0) return;
     const msg = `data: ${JSON.stringify(payload)}\n\n`;
-    for (const client of this.sseClients) {
+    for (const [client, clientId] of this.sseClients.entries()) {
+      if (excludeClientId && clientId && clientId === excludeClientId) {
+        continue;
+      }
       try {
         client.write(msg);
       } catch (e) {
@@ -274,16 +277,30 @@ class ServerMidiService {
 
   // --- Egress Sending ---
 
-  async sendCC(channel: number, cc: number, value: number, targetDevice?: string): Promise<boolean> {
+  async sendCC(
+    channel: number,
+    cc: number,
+    value: number,
+    targetDevice?: string,
+    options?: { senderClientId?: string; alreadySentDirect?: boolean }
+  ): Promise<boolean> {
     const dev = targetDevice || this.activeDevice;
     const safeCh = Math.max(1, Math.min(16, channel));
     const safeCC = Math.max(0, Math.min(127, cc));
     const safeVal = Math.max(0, Math.min(127, value));
 
-    // 1. Broadcast to all other connected web/tablet clients via SSE
-    this.broadcast({ type: 'cc', channel: safeCh, cc: safeCC, value: safeVal, source: 'Remote Relay' });
+    // 1. Broadcast to all OTHER connected web/tablet clients via SSE (skip originating client to prevent toggle echo)
+    this.broadcast(
+      { type: 'cc', channel: safeCh, cc: safeCC, value: safeVal, source: 'Remote Relay' },
+      options?.senderClientId
+    );
 
-    // 2. If Electron bridge is registered, send via native Web MIDI to USB Helix
+    // 2. If the originating Electron/Web MIDI client already transmitted directly to USB Helix, do NOT send a second time
+    if (options?.alreadySentDirect) {
+      return true;
+    }
+
+    // 3. If Electron bridge is registered (e.g. request came from remote Wi-Fi iPad), send via native Web MIDI to USB Helix
     if (this.electronMidiOutHandler) {
       try {
         this.electronMidiOutHandler({ type: 'cc', channel: safeCh, cc: safeCC, value: safeVal });
@@ -293,7 +310,7 @@ class ServerMidiService {
       }
     }
 
-    // 3. Fallback to CLI sendmidi if available
+    // 4. Fallback to CLI sendmidi if available
     const args = dev
       ? ['dev', dev, 'ch', safeCh.toString(), 'cc', safeCC.toString(), safeVal.toString()]
       : ['ch', safeCh.toString(), 'cc', safeCC.toString(), safeVal.toString()];
@@ -307,15 +324,28 @@ class ServerMidiService {
     }
   }
 
-  async sendPC(channel: number, program: number, targetDevice?: string): Promise<boolean> {
+  async sendPC(
+    channel: number,
+    program: number,
+    targetDevice?: string,
+    options?: { senderClientId?: string; alreadySentDirect?: boolean }
+  ): Promise<boolean> {
     const dev = targetDevice || this.activeDevice;
     const safeCh = Math.max(1, Math.min(16, channel));
     const safeProg = Math.max(0, Math.min(127, program));
 
-    // 1. Broadcast to all other connected web/tablet clients via SSE
-    this.broadcast({ type: 'pc', channel: safeCh, program: safeProg, source: 'Remote Relay' });
+    // 1. Broadcast to all OTHER connected web/tablet clients via SSE (skip originating client)
+    this.broadcast(
+      { type: 'pc', channel: safeCh, program: safeProg, source: 'Remote Relay' },
+      options?.senderClientId
+    );
 
-    // 2. If Electron bridge is registered, send via native Web MIDI to USB Helix
+    // 2. Avoid duplicate USB transmission if sender already sent directly via Web MIDI
+    if (options?.alreadySentDirect) {
+      return true;
+    }
+
+    // 3. If Electron bridge is registered, send via native Web MIDI to USB Helix
     if (this.electronMidiOutHandler) {
       try {
         this.electronMidiOutHandler({ type: 'pc', channel: safeCh, program: safeProg });
@@ -325,7 +355,7 @@ class ServerMidiService {
       }
     }
 
-    // 3. Fallback to CLI sendmidi if available
+    // 4. Fallback to CLI sendmidi if available
     const args = dev
       ? ['dev', dev, 'ch', safeCh.toString(), 'pc', safeProg.toString()]
       : ['ch', safeCh.toString(), 'pc', safeProg.toString()];

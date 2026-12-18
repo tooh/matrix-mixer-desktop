@@ -1,4 +1,4 @@
-const CACHE_NAME = 'matrixmixer-cache-v1.10.1';
+const CACHE_NAME = 'matrixmixer-cache-v1.10.2';
 
 const ASSETS = [
   '/',

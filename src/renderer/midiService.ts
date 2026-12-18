@@ -12,6 +12,7 @@ class MidiService {
   private pcListeners: Set<PcListener> = new Set();
   private logListeners: Set<LogListener> = new Set();
   private messageHistory: MidiMessageEvent[] = [];
+  private clientId: string = `client_${Math.random().toString(36).slice(2)}_${Date.now()}`;
   private eventSource: EventSource | null = null;
   private lastProcessedHash: string = '';
   private lastProcessedTime: number = 0;
@@ -78,7 +79,7 @@ class MidiService {
     if (this.eventSource) return;
 
     try {
-      this.eventSource = new EventSource('/api/midi/stream');
+      this.eventSource = new EventSource(`/api/midi/stream?clientId=${encodeURIComponent(this.clientId)}`);
 
       this.eventSource.onopen = () => {
         this.isServerRelayActive = true;
@@ -88,13 +89,14 @@ class MidiService {
       this.eventSource.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);
+          const isRemoteRelay = msg.source === 'Remote Relay';
           if (msg.type === 'pc') {
-            if (this.isDuplicate('pc', msg.channel, msg.program, 0)) return;
+            if (!isRemoteRelay && this.isDuplicate('pc', msg.channel, msg.program, 0)) return;
             const srcInfo = msg.source ? ` (${msg.source})` : '';
             this.log('in', msg.channel, 0, msg.program, `Received Program Change PC ${msg.program} (Ch ${msg.channel}) [Server Relay${srcInfo}]`);
             this.pcListeners.forEach(fn => fn(msg.channel, msg.program));
           } else if (msg.type === 'cc') {
-            if (this.isDuplicate('cc', msg.channel, msg.cc, msg.value)) return;
+            if (!isRemoteRelay && this.isDuplicate('cc', msg.channel, msg.cc, msg.value)) return;
             const srcInfo = msg.source ? ` (${msg.source})` : '';
             this.log('in', msg.channel, msg.cc, msg.value, `Received CC${msg.cc} = ${msg.value} (Ch ${msg.channel}) [Server Relay${srcInfo}]`);
             this.listeners.forEach(fn => fn(msg.channel, msg.cc, msg.value));
@@ -113,7 +115,7 @@ class MidiService {
   private isDuplicate(type: string, channel: number, num: number, val: number): boolean {
     const hash = `${type}_${channel}_${num}_${val}`;
     const now = Date.now();
-    if (this.lastProcessedHash === hash && (now - this.lastProcessedTime) < 800) {
+    if (this.lastProcessedHash === hash && (now - this.lastProcessedTime) < 200) {
       return true;
     }
     this.lastProcessedHash = hash;
@@ -321,8 +323,8 @@ class MidiService {
     const desc = description || `Sent CC${safeCC} = ${safeValue} (Ch ${safeChannel}) ${sent ? '[Web MIDI]' : '[Server Relay]'}`;
     this.log('out', safeChannel, safeCC, safeValue, desc);
 
-    // Relay to backend server on Mac (so iPhone / iPad without Web MIDI control the Helix via USB!)
-    this.relayToServer(safeChannel, safeCC, safeValue);
+    // Relay to backend server on Mac (broadcasts to other Wi-Fi clients; skips USB re-send if already sent directly)
+    this.relayToServer(safeChannel, safeCC, safeValue, sent);
   }
 
   sendPC(channel: number, program: number, description?: string) {
@@ -348,23 +350,58 @@ class MidiService {
     const desc = description || `Sent PC ${safeProg} (Ch ${safeChannel}) ${sent ? '[Web MIDI]' : '[Server Relay]'}`;
     this.log('out', safeChannel, 0, safeProg, desc);
 
-    // Relay to server
+    // Relay to server (skip USB re-send if already sent directly via Web MIDI)
     fetch('/api/midi/send-pc', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...getAuthHeaders()
       },
-      body: JSON.stringify({ channel: safeChannel, program: safeProg })
+      body: JSON.stringify({
+        channel: safeChannel,
+        program: safeProg,
+        clientId: this.clientId,
+        alreadySentDirect: sent
+      })
     }).catch(() => {});
   }
 
-  private pendingRelays: Map<string, { channel: number; cc: number; value: number }> = new Map();
+  private pendingRelays: Map<string, { channel: number; cc: number; value: number; alreadySentDirect: boolean }> = new Map();
   private relayTimer: any = null;
 
-  private relayToServer(channel: number, cc: number, value: number) {
+  private isToggleCC(cc: number): boolean {
+    return (cc >= 57 && cc <= 75) || (cc >= 80 && cc <= 98) || cc === 103;
+  }
+
+  private postRelayItem(item: { channel: number; cc: number; value: number; alreadySentDirect: boolean }) {
+    const authHeaders = getAuthHeaders();
+    fetch('/api/midi/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders
+      },
+      body: JSON.stringify({
+        ...item,
+        clientId: this.clientId
+      }),
+      keepalive: true
+    }).catch(() => {
+      // Ignore network errors in background
+    });
+  }
+
+  private relayToServer(channel: number, cc: number, value: number, alreadySentDirect: boolean) {
+    const payload = { channel, cc, value, alreadySentDirect };
+
+    // Toggle/trigger CCs (Mute, Solo, Clear Solo) must never be coalesced/dropped
+    if (this.isToggleCC(cc)) {
+      this.postRelayItem(payload);
+      return;
+    }
+
     const key = `${channel}_${cc}`;
-    this.pendingRelays.set(key, { channel, cc, value });
+    this.pendingRelays.set(key, payload);
 
     if (!this.relayTimer) {
       this.relayTimer = setTimeout(() => {
@@ -378,19 +415,8 @@ class MidiService {
     const items = Array.from(this.pendingRelays.values());
     this.pendingRelays.clear();
 
-    const authHeaders = getAuthHeaders();
     for (const item of items) {
-      fetch('/api/midi/send', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeaders
-        },
-        body: JSON.stringify(item),
-        keepalive: true
-      }).catch(err => {
-        // Ignore network errors in background
-      });
+      this.postRelayItem(item);
     }
   }
 

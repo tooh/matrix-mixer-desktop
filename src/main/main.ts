@@ -15,7 +15,7 @@ dotenv.config();
 const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3005;
-const VERSION = '1.10.1';
+const VERSION = '1.10.2';
 
 app.use(cors());
 app.use(express.json());
@@ -223,7 +223,8 @@ app.get('/api/midi/stream', (_req: Request, res: Response) => {
   });
   res.write('\n');
 
-  ServerMidi.addStreamClient(res);
+  const clientId = typeof _req.query.clientId === 'string' ? _req.query.clientId : '';
+  ServerMidi.addStreamClient(res, clientId);
 
   _req.on('close', () => {
     ServerMidi.removeStreamClient(res);
@@ -231,7 +232,7 @@ app.get('/api/midi/stream', (_req: Request, res: Response) => {
 });
 
 app.post('/api/midi/send', async (req: Request, res: Response) => {
-  const { channel, cc, value, device } = req.body;
+  const { channel, cc, value, device, clientId, alreadySentDirect } = req.body;
   if (channel === undefined || cc === undefined || value === undefined) {
     return res.status(400).json({ error: 'channel, cc en value zijn verplicht' });
   }
@@ -256,17 +257,23 @@ app.post('/api/midi/send', async (req: Request, res: Response) => {
     }
   }
 
-  const success = await ServerMidi.sendCC(Number(channel), Number(cc), Number(value), device);
+  const success = await ServerMidi.sendCC(Number(channel), Number(cc), Number(value), device, {
+    senderClientId: typeof clientId === 'string' ? clientId : undefined,
+    alreadySentDirect: Boolean(alreadySentDirect)
+  });
   res.json({ success, channel, cc, value });
 });
 
 app.post('/api/midi/send-pc', requireRole(['ADMIN', 'OPERATOR']), async (req: Request, res: Response) => {
-  const { channel, program, device } = req.body;
+  const { channel, program, device, clientId, alreadySentDirect } = req.body;
   if (channel === undefined || program === undefined) {
     return res.status(400).json({ error: 'channel and program are required' });
   }
 
-  const success = await ServerMidi.sendPC(Number(channel), Number(program), device);
+  const success = await ServerMidi.sendPC(Number(channel), Number(program), device, {
+    senderClientId: typeof clientId === 'string' ? clientId : undefined,
+    alreadySentDirect: Boolean(alreadySentDirect)
+  });
   res.json({ success, channel, program });
 });
 

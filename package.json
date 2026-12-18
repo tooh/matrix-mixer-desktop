@@ -1,6 +1,6 @@
 {
   "name": "matrix-mixer-desktop",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "description": "Helix Stadium 1.4 Matrix Mixer Desktop & Stage Wi-Fi Hub",
   "main": "dist/electron/main.js",
   "scripts": {
